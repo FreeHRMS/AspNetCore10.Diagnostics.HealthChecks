@@ -15,7 +15,11 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -29,6 +33,7 @@ jobs:
           dotnet restore ${{inputs.PROJECT_PATH}} &&
           dotnet restore ${{inputs.TEST_PROJECT_PATH}}
       - name: Check formatting
+        if: runner.os == 'Linux'
         run: |
           dotnet format --no-restore --verify-no-changes --severity warn ${{inputs.PROJECT_PATH}} || (echo "Run 'dotnet format' to fix issues" && exit 1) &&
           dotnet format --no-restore --verify-no-changes --severity warn ${{inputs.TEST_PROJECT_PATH}} || (echo "Run 'dotnet format' to fix issues" && exit 1)
